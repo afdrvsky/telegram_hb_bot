@@ -1,0 +1,79 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual env
+.venv/
+venv/
+env/
+ENV/
+
+# Testing / coverage
+.tox/
+.coverage
+.coverage.*
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment / secrets
+# .env.* покрывает .env, .env.prod, .env.deploy, .env.local. Примеры коммитим.
+.env
+.env.*
+!.env.example
+!.env.deploy.example
+!.env.prod.example
+!.env.local.example
+
+# Корпоративный корневой сертификат MITM-прокси (экспортируется из macOS keychain)
+corporate_ca.pem
+
+# Local data
+data/
+*.db
+*.sqlite
+*.sqlite3
+supabase_data.sql
+scripts/migrate_data.sql
+root@*
+*.dump
+*.backup
+*.bak
+*.sql.gz
+
+# Logs
+logs/
+*.log
+
+# Docker
+docker-compose.override.yml

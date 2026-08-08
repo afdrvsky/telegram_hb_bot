@@ -1,0 +1,56 @@
+# docker-compose.yml — ЛОКАЛЬНЫЕ ТЕСТЫ (на маке).
+#
+# Тестовый бот + отдельный PostgreSQL. Полностью независим от production.
+#
+# Запуск:
+#   docker compose --env-file .env.local up -d --build
+#   (или: make local-up)
+#
+# .env.local содержит тестовые настройки (свой BOT_TOKEN, свой пароль БД).
+# Контейнеры с суффиксом -local, чтобы не конфликтовать с прод-окружением.
+# Порт PostgreSQL смещён на 5433, чтобы не конфликтовать с локальным PG мака.
+
+services:
+  bot:
+    build: .
+    image: telegram-hb-bot:latest
+    container_name: hb-bot-local
+    restart: unless-stopped
+    env_file: .env.local
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+    volumes:
+      - ./data:/app/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - hb-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: hb-postgres-local
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hb_bot}
+      POSTGRES_USER: ${POSTGRES_USER:-hb_bot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.local}
+    volumes:
+      - pg_data_local:/var/lib/postgresql/data
+    ports:
+      # Только localhost, порт 5433 — чтобы не конфликтовать с локальным PG мака.
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hb_bot} -d ${POSTGRES_DB:-hb_bot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hb-net
+
+networks:
+  hb-net:
+    driver: bridge
+
+volumes:
+  pg_data_local:

@@ -1,0 +1,94 @@
+[project]
+name = "telegram-hb-bot"
+version = "0.1.0"
+description = "Telegram bot for birthday reminders with greeting generation"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { text = "MIT" }
+authors = [{ name = "ruafdac" }]
+
+dependencies = [
+    "aiogram==3.13.1",
+    "asyncpg==0.30.0",
+    "APScheduler==3.10.4",
+    "pydantic==2.9.2",
+    "pydantic-settings==2.6.0",
+    "PyYAML==6.0.2",
+    "structlog==24.4.0",
+    "httpx==0.27.2",
+    "aiohttp-socks==0.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==8.3.3",
+    "pytest-asyncio==0.24.0",
+    "ruff==0.7.4",
+    "mypy==1.13.0",
+    "asyncpg-stubs==0.30.0",
+    "types-PyYAML==6.0.12.20240917",
+    "respx==0.21.1",
+]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["bot*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W",   # pycodestyle / pyflakes
+    "I",              # isort
+    "B",              # bugbear
+    "UP",             # pyupgrade
+    "SIM",            # simplify
+    "C4",             # comprehensions
+    "RUF",            # ruff-specific
+]
+ignore = [
+    "E501",   # line too long (formatting handled)
+    "B008",   # function call in default argument (aiogram style)
+    "RUF001", # ambiguous Cyrillic in strings (мы пишем по-русски)
+    "RUF002", # ambiguous Cyrillic in docstrings
+    "RUF003", # ambiguous Cyrillic in comments
+    "RUF012", # mutable class attributes for TypedDict-like dataclasses
+    "SIM108", # ternary vs if-else (читаемость важнее)
+    "SIM105", # contextlib.suppress вместо try/except (читаемость важнее)
+    "SIM117", # nested with (psycopg cursor с row_factory удобнее раздельно)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B017"]
+
+[tool.ruff.format]
+quote-style = "double"
+
+[tool.mypy]
+python_version = "3.12"
+strict = false
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+ignore_missing_imports = true
+files = ["bot"]
+
+[[tool.mypy.overrides]]
+module = ["apscheduler.*", "asyncpg.*", "aiogram.*"]
+ignore_missing_imports = true
+
+# Хендлеры aiogram: from_user / message всегда заполнены в реальных событиях,
+# но в аннотациях aiogram они Optional. Подавляем union-attr только для этих модулей.
+[[tool.mypy.overrides]]
+module = ["bot.handlers.*", "bot.logging_setup", "bot.middlewares"]
+disable_error_code = ["union-attr", "no-any-return", "arg-type"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]

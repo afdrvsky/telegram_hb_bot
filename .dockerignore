@@ -1,0 +1,48 @@
+# Виртуальное окружение и кэши Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Git
+.git/
+.gitignore
+.gitattributes
+
+# Секреты (НЕ должны попасть в образ)
+.env
+.env.*
+!.env.example
+
+# Тесты и инструменты CI
+tests/
+.github/
+*.md
+!README.md
+
+# Конфигурация проекта (Dockerfile использует requirements.txt, не pyproject.toml)
+pyproject.toml
+
+# Локальные данные и сертификаты добавляются через volumes в docker-compose,
+# в образ их класть не нужно (они машине-специфичные и обновляются deploy.sh).
+data/
+
+# Локальные docker-файлы (используются только для сборки/запуска, не нужны внутри образа)
+Dockerfile
+.dockerignore
+docker-compose*.yml
+Makefile
+
+# OS-мусор
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

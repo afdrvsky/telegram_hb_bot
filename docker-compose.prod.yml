@@ -1,0 +1,62 @@
+# docker-compose.prod.yml — PRODUCTION (на VPS).
+#
+# Бот + локальный PostgreSQL на одном сервере.
+#
+# Запуск:
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Логи:
+#   docker compose -f docker-compose.prod.yml logs -f --tail=100
+#
+# Остановка:
+#   docker compose -f docker-compose.prod.yml down
+#
+# .env содержит все настройки (BOT_TOKEN, POSTGRES_PASSWORD, DSN).
+# DSN указывает на сервис 'postgres' внутри compose-сети.
+
+services:
+  bot:
+    build: .
+    image: telegram-hb-bot:latest
+    container_name: hb-bot
+    restart: always
+    env_file: .env
+    environment:
+      TZ: ${TZ:-Europe/Moscow}
+    volumes:
+      # Сертификат Минцифры РФ для GigaChat API (readonly-монтирование)
+      - ./data:/app/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - hb-net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: hb-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hb_bot}
+      POSTGRES_USER: ${POSTGRES_USER:-hb_bot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      # Только localhost: для инспекции БД с хоста.
+      # psql: docker exec -it hb-postgres psql -U hb_bot -d hb_bot
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hb_bot} -d ${POSTGRES_DB:-hb_bot}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - hb-net
+
+networks:
+  hb-net:
+    driver: bridge
+
+volumes:
+  pg_data:
